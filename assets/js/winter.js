@@ -149,6 +149,7 @@
     }
   });
 
+  let heroSnow = null, heroCtx = null;
   let W = 0, H = 0, dpr = 1, flakes = [], sparks = [], raf = 0, last = 0;
   let wind = 0, windTarget = 0, mouseX = -1, lastScroll = scrollY, scrollV = 0;
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -222,6 +223,17 @@
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+
+    // Hero-Ebene: Schnee hinter den Hero-Text kopieren
+    if (heroSnow) {
+      const r = heroSnow.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H) {
+        const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+        if (heroSnow.width !== w || heroSnow.height !== h) { heroSnow.width = w; heroSnow.height = h; }
+        heroCtx.clearRect(0, 0, w, h);
+        heroCtx.drawImage(canvas, Math.round(-r.left * dpr), Math.round(-r.top * dpr));
+      }
+    }
   };
 
   let snowOn = false;
@@ -230,10 +242,11 @@
   const setSnow = (on, persist) => {
     snowOn = on;
     canvas.classList.toggle('is-on', on);
+    heroSnow?.classList.toggle('is-on', on);
     toggle.setAttribute('aria-pressed', String(on));
     toggle.setAttribute('aria-label', on ? 'Schneefall ausschalten' : 'Schneefall einschalten');
     if (persist) store.set(STORE_SNOW, on ? '1' : '0');
-    if (on) start(); else setTimeout(() => { if (!snowOn) { stop(); ctx.clearRect(0, 0, W, H); } }, 1300);
+    if (on) start(); else setTimeout(() => { if (!snowOn) { stop(); ctx.clearRect(0, 0, W, H); heroCtx?.clearRect(0, 0, heroSnow.width, heroSnow.height); } }, 1300);
   };
 
   const toggle = document.createElement('button');
@@ -271,6 +284,12 @@
   const heroSticky = $('.hero__sticky');
   if (heroSticky) {
     heroSticky.insertAdjacentHTML('afterbegin', '<div class="hero__stars" aria-hidden="true"></div>');
+    heroSnow = document.createElement('canvas');
+    heroSnow.className = 'hero__snow snow';
+    heroSnow.setAttribute('aria-hidden', 'true');
+    heroSnow.classList.toggle('is-on', snowOn);
+    ($('.hero__vignette', heroSticky) || heroSticky.firstChild).after(heroSnow);
+    heroCtx = heroSnow.getContext('2d');
     const content = $('.hero__content', heroSticky);
     content?.insertAdjacentHTML('afterbegin', `<p class="hero__xmas" data-winter><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 7.9H23l-6.8 4.9 2.6 7.9L12 17.3l-6.8 4.9 2.6-7.9L1 9.4h8.4z"/></svg><span class="x-grad">Frohe Weihnachten &amp; ein strahlendes 2027</span></p>`);
     heroSticky.insertAdjacentHTML('beforeend', `<div class="hero__drift" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none">
