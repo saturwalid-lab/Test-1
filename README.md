@@ -26,3 +26,15 @@ Hinweis: Impressum und Datenschutz enthalten Platzhalter (fiktive Angaben) und m
 ## Wild – Travel-Hero (Demo)
 
 `wild/index.html` ist ein eigenständiger One-Screen-Hero für die fiktive Marke „Wild“ (HTML/CSS/Vanilla-JS, Inter selbst gehostet unter `wild/fonts/`). `?rec=1` aktiviert den Aufnahmemodus.
+
+## Winter- & Weihnachts-Edition (saisonal)
+
+Dateien: `assets/css/winter.css`, `assets/js/winter.js` (eingebunden in allen Seiten) und der Abschnitt `#winter-aktion` in `index.html` (plus Fußnote 5).
+
+- Schneefall über die ganze Seite (Wind folgt der Maus, Klick = Glitzer), Schalter unten rechts – Auswahl wird gespeichert
+- Lichterkette an der Navigation, Weihnachtsmütze auf dem Logo, Sterne & Schneeverwehung im Hero
+- Winter-Aktion mit Christbaumkugeln (anstupsbar), Tannenbaum und Live-Countdown; „Aktion sichern“ füllt das Kontaktformular vor
+- Aktionsleiste ganz oben (schließbar)
+- Respektiert „Bewegung reduzieren“ (kein Schnee standardmäßig, keine Animationen)
+
+Zeitraum: Oben in `winter.js` (`SEASON_START`, `SEASON_END`, `PROMO_END`). Außerhalb der Saison ist alles automatisch ausgeblendet. Zum Testen: `?winter=1` bzw. `?winter=0` an die URL hängen.

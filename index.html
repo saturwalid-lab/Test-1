@@ -12,8 +12,10 @@
   <meta property="og:description" content="Solaranlagen und Batteriespeicher für Zuhause und Gewerbe. Seit 2014 aus Hamburg.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/winter.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/winter.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -126,6 +128,69 @@
     <section class="intro section" id="intro">
       <div class="container">
         <p class="words" data-words>Nordlicht plant, baut und wartet Solaranlagen und Batteriespeicher. Seit 2014 haben wir über 2.300 Anlagen in Norddeutschland installiert. Unser Ziel: Strom vom eigenen Dach, einfach und bezahlbar.</p>
+      </div>
+    </section>
+
+    <!-- ============ Winter-Aktion (saisonal, siehe assets/js/winter.js) ============ -->
+    <section class="section winter" id="winter-aktion" aria-labelledby="winter-title" data-winter>
+      <div class="winter__ornaments" aria-hidden="true"></div>
+      <div class="container">
+        <div class="winter__card" data-reveal>
+          <div class="winter__copy">
+            <p class="winter__badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 7.9H23l-6.8 4.9 2.6 7.9L12 17.3l-6.8 4.9 2.6-7.9L1 9.4h8.4z"/></svg>Winter-Aktion 2026</p>
+            <h2 class="h2" id="winter-title">Schenken Sie sich<br><span class="x-grad">Unabhängigkeit.</span></h2>
+            <p class="lead">Jetzt im Winter planen, im Frühling ernten: Wer bis 31.&nbsp;Dezember beauftragt, bekommt die Wallbox von uns geschenkt.</p>
+            <ul class="winter__perks">
+              <li>
+                <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+                <span><strong>Wallbox 11&nbsp;kW geschenkt</strong><br>inklusive Installation – im Wert von 1.290&nbsp;€.<sup><a href="#fn-5">5</a></sup></span>
+              </li>
+              <li>
+                <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+                <span><strong>Festpreis-Garantie</strong><br>Ihr Angebotspreis gilt bis zur Montage.</span>
+              </li>
+              <li>
+                <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.5" r="2" fill="currentColor"/></svg></span>
+                <span><strong>Frühlings-Termin gesichert</strong><br>Montage bis Ende April – pünktlich zur Sonnensaison.</span>
+              </li>
+            </ul>
+            <div class="winter__cta">
+              <a class="btn btn--x" href="#kontakt" data-winter-cta>Aktion sichern</a>
+              <a class="link-arrow" href="#rechner">Ersparnis berechnen</a>
+            </div>
+          </div>
+
+          <div class="count" role="timer" aria-label="Verbleibende Zeit bis Aktionsende">
+            <svg class="count__tree" viewBox="0 0 120 150" aria-hidden="true">
+              <defs>
+                <linearGradient id="tree-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cf2b0"/><stop offset=".55" stop-color="#1aa7a0"/><stop offset="1" stop-color="#2a3fa8"/></linearGradient>
+              </defs>
+              <path d="M60 18 L84 52 H72 L96 86 H80 L108 122 H12 L40 86 H24 L48 52 H36 Z" fill="url(#tree-g)" opacity=".92"/>
+              <path d="M60 18 L84 52 H72 L96 86 H80 L108 122 H12 L40 86 H24 L48 52 H36 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+              <rect x="53" y="122" width="14" height="14" rx="2" fill="#8a6a2a"/>
+              <path d="M40 60 Q62 70 80 58 M30 94 Q60 108 92 92" fill="none" stroke="rgba(255,226,163,.7)" stroke-width="1.4" stroke-dasharray="2 4" stroke-linecap="round"/>
+              <g>
+                <circle class="tree__dot" cx="52" cy="46" r="3" fill="#ffd27a" style="--c:#ffd27a"/>
+                <circle class="tree__dot" cx="70" cy="64" r="3" fill="#ff4d6d" style="--c:#ff4d6d"/>
+                <circle class="tree__dot" cx="44" cy="74" r="3" fill="#33c7ff" style="--c:#33c7ff"/>
+                <circle class="tree__dot" cx="64" cy="84" r="3" fill="#fff4d6" style="--c:#fff4d6"/>
+                <circle class="tree__dot" cx="38" cy="104" r="3.4" fill="#ffd27a" style="--c:#ffd27a"/>
+                <circle class="tree__dot" cx="58" cy="112" r="3.4" fill="#8f7bff" style="--c:#8f7bff"/>
+                <circle class="tree__dot" cx="84" cy="108" r="3.4" fill="#ff4d6d" style="--c:#ff4d6d"/>
+                <circle class="tree__dot" cx="76" cy="96" r="3" fill="#3cf2b0" style="--c:#3cf2b0"/>
+              </g>
+              <path class="tree__star" d="M60 2l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L60 20l-7.4 4.3 1.8-8.2-6.2-5.6 8.3-.9z" fill="#ffd27a"/>
+            </svg>
+            <p class="count__label">Die Aktion endet in</p>
+            <div class="count__grid">
+              <div class="count__cell"><span class="count__num" data-cd="d">–</span><span class="count__unit">Tage</span></div>
+              <div class="count__cell"><span class="count__num" data-cd="h">–</span><span class="count__unit">Stunden</span></div>
+              <div class="count__cell"><span class="count__num" data-cd="m">–</span><span class="count__unit">Minuten</span></div>
+              <div class="count__cell"><span class="count__num" data-cd="s">–</span><span class="count__unit">Sekunden</span></div>
+            </div>
+            <p class="count__note">Aktionsende: 31.&nbsp;Dezember 2026, 23:59&nbsp;Uhr</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -676,6 +741,7 @@
         <li id="fn-2">Modellhafte Simulation eines sonnigen Sommertags mit einer 10-kWp-Anlage und einem 10-kWh-Speicher. Reale Werte hängen von Wetter, Dach und Verbrauch ab.</li>
         <li id="fn-3">Die Garantie bezieht sich auf die Montageleistung. Für Komponenten gelten die jeweiligen Herstellergarantien.</li>
         <li id="fn-4">Angabe des Unternehmens.</li>
+        <li id="fn-5" data-winter>Winter-Aktion: gültig für Aufträge über eine Photovoltaikanlage ab 6&nbsp;kWp mit Vertragsschluss vom 15.11. bis 31.12.2026. Wallbox 11&nbsp;kW inkl. Standardinstallation (bis 10&nbsp;m Leitungsweg). Nicht mit anderen Aktionen kombinierbar, keine Barauszahlung.</li>
       </ol>
       <div class="footer__grid">
         <div>
