@@ -7,6 +7,9 @@
   'use strict';
 
   /* ---- Einstellungen ------------------------------------ */
+  // HAUPTSCHALTER: true = Weihnachts-Edition an, false = Seite ganz normal.
+  // (Bei true gilt zusätzlich der Zeitraum SEASON_START … SEASON_END.)
+  const WINTER_ENABLED = false;
   const SEASON_START = new Date(2026, 10, 15);           // 15.11.2026
   const SEASON_END = new Date(2027, 0, 7);               // bis einschl. 06.01.2027
   const PROMO_END = new Date(2026, 11, 31, 23, 59, 59);  // Aktionsende
@@ -16,7 +19,7 @@
   const root = document.documentElement;
   const q = new URLSearchParams(location.search).get('winter'); // ?winter=1 / 0 zum Testen
   const now = new Date();
-  const inSeason = q === '1' || (q !== '0' && now >= SEASON_START && now < SEASON_END);
+  const inSeason = q === '1' || (WINTER_ENABLED && q !== '0' && now >= SEASON_START && now < SEASON_END);
   if (!inSeason) return;
   root.classList.add('is-winter');
 
