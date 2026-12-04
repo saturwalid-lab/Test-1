@@ -1,0 +1,276 @@
+/* =========================================================
+   Nordlicht – Winter- & Weihnachts-Edition
+   Saisonales Add-on: Schneefall, Lichterkette, Christbaum-
+   kugeln, Winter-Aktion. Entfernen = diese Datei + winter.js
+   aus den HTML-Seiten nehmen (und Abschnitt #winter-aktion).
+   ========================================================= */
+
+:root {
+  --x-gold: #ffd27a;
+  --x-gold-2: #f3b545;
+  --x-red: #ff4d6d;
+  --x-ice: #dff6ff;
+  --x-night: #050b1a;
+  --x-grad: linear-gradient(90deg, #dff6ff, #8fe9ff 35%, #3cf2b0 60%, #ffd27a);
+}
+
+/* Theme aus → alles ausblenden */
+html:not(.is-winter) [data-winter] { display: none !important; }
+
+/* ---------- Schnee-Canvas (ganze Seite) ---------- */
+.snow {
+  position: fixed; inset: 0; z-index: 70;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1.2s var(--ease);
+}
+.snow.is-on { opacity: 1; }
+
+/* ---------- Aktions-Leiste ganz oben ---------- */
+.xbar {
+  position: relative; z-index: 61;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 40px; padding: 8px 48px;
+  background:
+    radial-gradient(60% 200% at 15% 50%, rgba(60, 242, 176, .22), transparent 70%),
+    radial-gradient(60% 200% at 85% 50%, rgba(143, 123, 255, .25), transparent 70%),
+    #07101f;
+  color: var(--text); font-size: 13px; letter-spacing: -.005em; text-align: center;
+  overflow: hidden;
+}
+.xbar::after { /* Glanz, der durchläuft */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .12) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: xbar-sheen 6s var(--ease) infinite;
+}
+@keyframes xbar-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+.xbar__flake { width: 14px; height: 14px; flex: none; color: var(--x-ice); animation: spin 12s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.xbar strong { font-weight: 600; }
+.xbar__time { color: var(--x-gold); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.xbar a { color: var(--link); white-space: nowrap; }
+.xbar__close {
+  position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+  width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer;
+  background: transparent; color: var(--muted); display: grid; place-items: center;
+  transition: background .2s, color .2s;
+}
+.xbar__close:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.xbar__close svg { width: 12px; height: 12px; }
+.xbar.is-closing { animation: xbar-out .45s var(--ease) forwards; }
+@keyframes xbar-out { to { min-height: 0; height: 0; padding-block: 0; opacity: 0; } }
+@media (max-width: 600px) { .xbar__hide-s { display: none; } .xbar { padding-inline: 40px 44px; } }
+
+/* ---------- Lichterkette ---------- */
+.lights {
+  position: absolute; left: 0; right: 0; top: 100%;
+  height: 34px; pointer-events: none; overflow: visible;
+}
+.lights svg { width: 100%; height: 100%; overflow: visible; }
+.lights__wire { fill: none; stroke: rgba(10, 20, 30, .9); stroke-width: 1.4; }
+.lights__bulb { transform-box: fill-box; transform-origin: 50% 0; animation: bulb-sway 4s ease-in-out infinite; }
+.lights__glass { animation: twinkle var(--tw, 2.6s) ease-in-out var(--td, 0s) infinite; }
+.lights__cap { fill: #2b3038; }
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c)); }
+  45% { opacity: .35; filter: drop-shadow(0 0 1px var(--c)); }
+}
+@keyframes bulb-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+
+/* ---------- Mütze auf dem Logo ---------- */
+.brand { position: relative; }
+.brand__hat {
+  position: absolute; left: -5px; top: -9px; width: 22px; height: 18px;
+  rotate: -18deg; pointer-events: none;
+  animation: hat-wiggle 5s ease-in-out infinite;
+  transform-origin: 70% 90%;
+}
+@keyframes hat-wiggle { 0%, 82%, 100% { transform: rotate(0); } 88% { transform: rotate(-9deg); } 94% { transform: rotate(6deg); } }
+
+/* ---------- Hero-Ergänzungen ---------- */
+.hero__stars {
+  position: absolute; inset: 0 0 35% 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 27% 8%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 41% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 58% 12%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 71% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 84% 9%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 93% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 6% 40%, #fff, transparent),
+    radial-gradient(1px 1px at 35% 45%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 64% 48%, #fff, transparent);
+  animation: stars 5s ease-in-out infinite alternate;
+  opacity: calc(.8 - var(--p, 0));
+}
+@keyframes stars { from { opacity: .35; } to { opacity: .9; } }
+
+.hero__xmas {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 18px; padding: 7px 16px 7px 12px;
+  border-radius: 980px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-size: 13px; font-weight: 600; letter-spacing: .01em;
+  animation: rise 1.2s var(--ease-out) both .2s;
+}
+.hero__xmas svg { width: 16px; height: 16px; color: var(--x-gold); filter: drop-shadow(0 0 6px rgba(255, 210, 122, .8)); animation: spin 14s linear infinite; }
+.x-grad {
+  background: var(--x-grad); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: x-shimmer 6s linear infinite;
+}
+@keyframes x-shimmer { to { background-position: -200% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+.hero__drift { /* Schneeverwehung am Hero-Boden */
+  position: absolute; left: -2%; right: -2%; bottom: -1px; height: clamp(40px, 7vw, 90px);
+  z-index: 0; pointer-events: none;
+  opacity: calc(var(--p, 0) * 1.6);
+  transform: translate3d(0, calc((1 - var(--p, 0)) * 40px), 0);
+}
+.hero__drift svg { width: 100%; height: 100%; }
+
+/* ---------- Winter-Aktion ---------- */
+.winter { position: relative; padding-top: clamp(80px, 12vw, 160px); overflow: clip; }
+.winter__ornaments {
+  position: absolute; inset: 0 0 auto 0; height: 0; z-index: 2;
+  width: min(100% - 32px, var(--max)); margin-inline: auto;
+}
+.orn {
+  position: absolute; top: 0; width: var(--s, 54px);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.orn__thread { display: block; width: 1px; margin-inline: auto; height: var(--len, 120px); background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .45)); }
+.orn svg { display: block; width: 100%; height: auto; margin-top: -2px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .5)); overflow: visible; }
+
+.winter__card {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1.25fr .9fr; gap: clamp(32px, 5vw, 72px); align-items: center;
+  padding: clamp(36px, 6vw, 80px);
+  border-radius: calc(var(--radius) + 8px);
+  background:
+    radial-gradient(90% 70% at 0% 0%, rgba(60, 242, 176, .16), transparent 60%),
+    radial-gradient(80% 80% at 100% 100%, rgba(143, 123, 255, .2), transparent 60%),
+    linear-gradient(160deg, #0c1830, var(--x-night) 70%);
+  isolation: isolate;
+}
+.winter__card::before { /* rotierender Aurora-Rand */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: -1;
+  background: conic-gradient(from var(--ang, 0deg), rgba(255, 255, 255, .08), #3cf2b0, #33c7ff, #8f7bff, rgba(255, 255, 255, .08) 40%, rgba(255, 255, 255, .08) 70%, #ffd27a, rgba(255, 255, 255, .08));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ang 8s linear infinite;
+}
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes ang { to { --ang: 360deg; } }
+.winter__card::after { /* Schneehaube auf der Karte */
+  content: ""; position: absolute; left: 30px; right: 30px; top: -14px; height: 22px; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' preserveAspectRatio='none'%3E%3Cpath d='M0 20 C10 6 26 4 40 10 C52 2 70 2 84 11 C98 4 116 6 126 12 C140 3 160 2 174 12 C188 5 206 6 218 10 C232 2 252 3 266 12 C280 6 296 5 308 10 C322 2 342 3 356 12 C368 6 386 5 400 16 L400 26 L0 26 Z' fill='%23ffffff'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.winter__badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 980px; margin-bottom: 22px;
+  background: linear-gradient(90deg, rgba(255, 210, 122, .18), rgba(255, 77, 109, .14));
+  border: 1px solid rgba(255, 210, 122, .35);
+  color: var(--x-gold); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.winter__badge svg { width: 14px; height: 14px; }
+.winter .h2 { font-size: clamp(36px, 4.6vw, 60px); }
+.winter .lead { max-width: 30em; }
+.winter__perks { margin-top: 32px; display: grid; gap: 16px; }
+.winter__perks li { display: flex; gap: 14px; align-items: flex-start; color: #d2d2d7; }
+.winter__perks strong { color: var(--text); font-weight: 600; }
+.winter__perks .ico {
+  flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+  color: var(--x-ice);
+}
+.winter__perks .ico svg { width: 20px; height: 20px; }
+.winter__cta { margin-top: 36px; display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+.btn--x {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #ffe3a3, var(--x-gold-2));
+  color: #2a1700;
+  box-shadow: 0 10px 30px -8px rgba(255, 194, 75, .6);
+}
+.btn--x:hover { background: linear-gradient(135deg, #fff0c9, #ffc65e); }
+.btn--x::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%);
+  background-size: 250% 100%; animation: xbar-sheen 3.5s var(--ease) infinite;
+  mix-blend-mode: soft-light;
+}
+
+/* Countdown */
+.count { text-align: center; }
+.count__label { color: var(--muted); font-size: 15px; font-weight: 600; margin-bottom: 18px; }
+.count__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.count__cell {
+  position: relative; padding: 18px 4px 14px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02));
+  border: 1px solid rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.count__num {
+  display: block; font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; line-height: 1;
+  letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+}
+.count__num.is-tick { animation: tick .5s var(--ease-out); }
+@keyframes tick { from { transform: translateY(-30%); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
+.count__unit { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.count__note { margin-top: 18px; font-size: 13px; color: var(--dim); }
+.count__tree { width: min(180px, 46%); margin: 0 auto 26px; overflow: visible; }
+.tree__star { transform-box: fill-box; transform-origin: center; animation: star-pulse 2.4s ease-in-out infinite; }
+@keyframes star-pulse { 50% { transform: scale(1.18) rotate(12deg); filter: drop-shadow(0 0 10px #ffd27a); } }
+.tree__dot { animation: twinkle var(--tw, 2s) ease-in-out var(--td, 0s) infinite; }
+
+@media (max-width: 900px) {
+  .winter__card { grid-template-columns: 1fr; }
+  .orn:nth-child(n+4) { display: none; }
+}
+@media (max-width: 600px) {
+  .orn:nth-child(2) { display: none; }
+  .orn { --len: 40px !important; scale: .8; }
+}
+
+/* ---------- Schneeverwehung über dem Footer ---------- */
+.footer { position: relative; }
+html.is-winter .footer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: clamp(26px, 4vw, 48px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C80 10 150 14 220 26 C300 40 360 6 450 14 C540 22 590 38 680 28 C770 18 820 2 920 12 C1010 22 1060 36 1130 24 C1170 18 1190 20 1200 22 L1200 48 L0 48 Z' fill='%23f5f5f7'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* ---------- Schnee-Schalter ---------- */
+.snow-toggle {
+  position: fixed; right: 18px; bottom: 18px; z-index: 80;
+  width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(20, 24, 34, .72); color: var(--x-ice);
+  border: 1px solid rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+  transition: transform .3s var(--ease-out), background .3s, color .3s;
+  animation: rise .9s var(--ease-out) 1.2s both;
+}
+.snow-toggle:hover { transform: scale(1.08) rotate(30deg); }
+.snow-toggle svg { width: 22px; height: 22px; }
+.snow-toggle[aria-pressed="false"] { color: var(--dim); }
+.snow-toggle[aria-pressed="false"]::after {
+  content: ""; position: absolute; width: 26px; height: 1.6px; background: currentColor; rotate: -45deg; border-radius: 2px;
+}
+
+/* ---------- Bewegung reduzieren ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .xbar::after, .xbar__flake, .hero__xmas svg, .x-grad, .lights__bulb, .lights__glass,
+  .brand__hat, .hero__stars, .winter__card::before, .btn--x::after, .tree__star, .tree__dot,
+  .snow-toggle, .hero__xmas { animation: none !important; }
+}
