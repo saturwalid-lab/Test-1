@@ -96,10 +96,9 @@
           const x = x0 + sw * t;
           const y = 2 * (1 - t) * t * sag * 2;      // Punkt auf der quadratischen Kurve
           const c = COLORS[i++ % COLORS.length];
-          const tw = (1.8 + Math.random() * 2.4).toFixed(2), td = (-Math.random() * 4).toFixed(2);
-          bulbs += `<g class="lights__bulb" style="animation-delay:${td}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+          bulbs += `<g class="lights__bulb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
             <rect class="lights__cap" x="-2.2" y="0" width="4.4" height="4" rx="1"/>
-            <path class="lights__glass" style="--c:${c};--tw:${tw}s;--td:${td}s" fill="${c}" d="M0 3.4 C3.6 3.4 4.6 8 4.2 11 C3.8 14 1.8 16 0 16 C-1.8 16 -3.8 14 -4.2 11 C-4.6 8 -3.6 3.4 0 3.4Z"/>
+            <path class="lights__glass" style="--c:${c}" fill="${c}" d="M0 3.4 C3.6 3.4 4.6 8 4.2 11 C3.8 14 1.8 16 0 16 C-1.8 16 -3.8 14 -4.2 11 C-4.6 8 -3.6 3.4 0 3.4Z"/>
           </g>`;
         }
       }
