@@ -73,15 +73,9 @@ html.is-winter :is(.hero__sticky, .day__sticky) { z-index: 1; }
   height: 34px; pointer-events: none; overflow: visible;
 }
 .lights svg { width: 100%; height: 100%; overflow: visible; }
-.lights__wire { fill: none; stroke: rgba(10, 20, 30, .9); stroke-width: 1.4; }
-.lights__bulb { transform-box: fill-box; transform-origin: 50% 0; animation: bulb-sway 4s ease-in-out infinite; }
-.lights__glass { animation: twinkle var(--tw, 2.6s) ease-in-out var(--td, 0s) infinite; }
+.lights__wire { fill: none; stroke: rgba(150, 160, 175, .45); stroke-width: 1.2; }
+.lights__glass { filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 8px var(--c)); }
 .lights__cap { fill: #2b3038; }
-@keyframes twinkle {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c)); }
-  45% { opacity: .35; filter: drop-shadow(0 0 1px var(--c)); }
-}
-@keyframes bulb-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
 
 /* ---------- Mütze auf dem Logo ---------- */
 .brand { position: relative; }
@@ -275,7 +269,6 @@ html.is-winter .footer::before {
 
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .xbar::after, .xbar__flake, .hero__xmas svg, .x-grad, .lights__bulb, .lights__glass,
-  .brand__hat, .hero__stars, .winter__card::before, .btn--x::after, .tree__star, .tree__dot,
+  .xbar::after, .xbar__flake, .hero__xmas svg, .x-grad,   .brand__hat, .hero__stars, .winter__card::before, .btn--x::after, .tree__star, .tree__dot,
   .snow-toggle, .hero__xmas { animation: none !important; }
 }
