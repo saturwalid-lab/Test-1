@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Peaks Residences</title>
+<link rel="icon" href="data:,">
+<style>
+/* Playfair Display + Montserrat, latin variable woff2 (Google Fonts), embedded */
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(data:font/woff2;base64,{{FONT_PF}}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,{{FONT_MS}}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --navy:#294477;--peri:#475787;--lav:#b9acd8;--snow:#e8e7ee;
+  --serif:"Playfair Display",Georgia,serif;
+  --sans:"Montserrat",system-ui,sans-serif;
+  --u:min(calc(100vw / 1440),calc(100vh / 900));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+html,body{background:#1d2f57;color:#fff}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;overflow:hidden;background:#24396b}
+.layer{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
+.layer img{position:absolute;left:50%;top:50%;width:var(--iw);height:var(--ih);transform:translate(-50%,-50%);display:block;max-width:none}
+#flight{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,32,66,.45) 0%,rgba(20,32,66,0) 26%,rgba(20,32,66,0) 74%,rgba(20,32,66,.5) 100%)}
+#trace{position:absolute;left:0;top:0;height:0;width:U(3);margin-left:U(-1.5);border-radius:9px;transform-origin:50% 100%;opacity:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(255,226,180,.25),#fff6e6 70%,#fff);
+  box-shadow:0 0 U(10) rgba(255,214,150,.9),0 0 U(26) rgba(255,196,120,.55)}
+
+/* ---------- UI ---------- */
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+#ui a,#ui button{pointer-events:auto}
+#scroller{height:1040vh}
+.ld{opacity:0}
+.ready .ld{opacity:1}
+
+.util{position:absolute;top:U(10);left:U(64);right:U(56);display:flex;justify-content:space-between;align-items:center;font-size:U(11);letter-spacing:.28em;font-weight:500;text-transform:uppercase}
+.util .ic{display:flex;align-items:center;gap:U(26);letter-spacing:.06em}
+.util svg{width:U(17);height:U(17);fill:none;stroke:#fff;stroke-width:1.6;display:block}
+.util .lang{display:flex;align-items:center;gap:U(6);font-weight:600}
+.util .lang svg.chev{width:U(10);height:U(10)}
+
+nav.main{position:absolute;top:U(36);left:U(64);right:U(56);height:U(56);display:flex;align-items:center}
+.brand b{font-family:var(--serif);font-weight:400;font-size:U(40);letter-spacing:.01em;line-height:1;white-space:nowrap}
+.links{position:absolute;left:U(410);display:flex;gap:U(41);font-size:U(16);font-weight:500}
+.links a{position:relative;padding-bottom:U(8)}
+.links a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:U(2);background:var(--lav)}
+a.book{position:absolute;right:U(66);top:U(4);width:U(212);height:U(47);display:flex;align-items:center;justify-content:center;padding-left:.24em;background:var(--lav);color:#1f2f5c;font-size:U(14);letter-spacing:.24em;font-weight:600;white-space:nowrap}
+button.burger{position:absolute;right:0;top:U(14);width:U(30);height:U(26);display:flex;flex-direction:column;justify-content:space-between}
+button.burger i{display:block;height:U(2);background:#fff}
+
+.hero{position:absolute;left:U(62);top:U(128);will-change:transform,opacity,filter}
+.eyebrow{font-family:var(--serif);font-size:U(28);line-height:1.1}
+.h1{font-family:var(--serif);font-weight:400;font-size:U(95);line-height:.98;letter-spacing:.005em;margin-top:U(4);white-space:nowrap}
+.dots{position:absolute;left:U(22);top:U(302);display:flex;flex-direction:column;gap:U(19);opacity:0}
+.dots i{display:block;width:U(10);height:U(10);border-radius:50%;background:rgba(232,231,238,.55)}
+.dots i.on{background:#fff}
+a.explore{position:absolute;right:U(124);bottom:U(22);width:U(232);height:U(48);white-space:nowrap;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.85);font-size:U(13);letter-spacing:.2em;font-weight:500;padding-left:.24em;opacity:0}
+a.round{position:absolute;right:U(55);bottom:U(18);width:U(54);height:U(54);border-radius:50%;background:var(--lav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:U(5);box-shadow:0 0 U(18) rgba(185,172,216,.45)}
+a.round i{display:block;width:U(18);height:U(2);background:#1f2f5c;border-radius:2px}
+
+/* altitude rail */
+.rail{position:absolute;right:U(72);top:U(158);height:U(520);width:0}
+.rail .top{position:absolute;left:0;top:0;transform:translateX(-50%);font-size:U(17);font-weight:600;letter-spacing:.04em;padding-left:.04em}
+.rail .line{position:absolute;left:-.75px;top:U(30);bottom:0;width:1.5px;background:rgba(255,255,255,.8);
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 U(88),transparent U(88),transparent U(208),#000 U(208));
+          mask:linear-gradient(180deg,#000 0,#000 U(88),transparent U(88),transparent U(208),#000 U(208))}
+.rail .word{position:absolute;left:0;top:U(178);transform:translate(-50%,-50%) rotate(-90deg);font-size:U(14);font-weight:600;letter-spacing:.2em;padding:0 U(8);white-space:nowrap}
+.rail .dot{position:absolute;left:0;top:U(267);width:U(16);height:U(16);border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 U(4) rgba(185,172,216,.55),0 0 U(16) rgba(255,255,255,.8)}
+.rail .lab{position:absolute;right:U(26);top:U(267);transform:translateY(-50%);height:U(24);width:U(220);overflow:hidden;text-align:right}
+.rail .lab span{position:absolute;right:0;top:0;display:block;white-space:nowrap;font-size:U(19);font-weight:600;line-height:U(24);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.rail .lab span.small{font-size:U(12);letter-spacing:.2em}
+.rail .stat{position:absolute;right:U(24);top:U(330);text-align:right;font-family:var(--serif);font-size:U(22);white-space:nowrap;opacity:0;transform:translateX(U(10));transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rail .stat small{display:block;font-family:var(--sans);font-size:U(10);letter-spacing:.24em;margin-top:U(3)}
+.rail .stat.show{opacity:1;transform:none}
+
+/* floor counter */
+.counter{position:absolute;left:U(64);bottom:U(16);line-height:1}
+.counter .sm{position:relative;height:U(17);width:U(300);overflow:hidden;font-size:U(14);letter-spacing:.2em;font-weight:500}
+.counter .sm span{position:absolute;left:0;top:0;white-space:nowrap}
+.counter .big{display:flex;align-items:flex-end;gap:U(12);height:0;overflow:hidden;opacity:0;margin-top:0;transition:height .55s cubic-bezier(.2,.8,.2,1),opacity .45s,margin .55s}
+.counter.big-on .big{height:U(42);opacity:1;margin-top:U(8)}
+.bigword{font-size:U(34);font-weight:300;letter-spacing:.06em;white-space:nowrap}
+.num{position:relative;font-size:U(40);font-weight:400;width:U(62);height:U(42);overflow:hidden;flex:none}
+.num span{position:absolute;left:0;bottom:0;white-space:nowrap}
+.counter .sm span,.num span{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
+
+/* bottom captions */
+.info{position:absolute;right:U(130);bottom:U(36);font-size:U(12);letter-spacing:.22em;font-weight:600;display:flex;align-items:center;gap:U(10);white-space:nowrap;opacity:0;transition:opacity .5s}
+.info.show{opacity:1}
+.info svg{width:U(10);height:U(14);fill:none;stroke:#fff;stroke-width:2;display:block}
+.dashes{position:absolute;left:50%;transform:translateX(-50%);bottom:U(40);display:flex;align-items:center;gap:U(8);opacity:0;transition:opacity .5s}
+.dashes.show{opacity:1}
+.dashes i{display:block;width:U(26);height:2px;background:rgba(255,255,255,.35);transition:background .4s,width .4s}
+.dashes i.on{background:#fff;width:U(40)}
+.resi{position:absolute;left:50%;transform:translateX(-50%);bottom:U(66);font-size:U(12);letter-spacing:.24em;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .5s}
+.resi.show{opacity:1}
+.tl{position:absolute;left:U(330);right:U(400);bottom:U(30);height:U(30);opacity:0;transition:opacity .5s}
+.tl.show{opacity:1}
+.tl .ln{position:absolute;left:0;right:0;top:U(9);height:1px;background:rgba(255,255,255,.55)}
+.tl .tk{position:absolute;top:U(5);width:1px;height:U(9);background:rgba(255,255,255,.7)}
+.tl .tt{position:absolute;top:U(17);transform:translateX(-50%);font-size:U(10);letter-spacing:.1em;opacity:.8;white-space:nowrap}
+#scrub{position:absolute;left:0;top:U(9);width:U(10);height:U(10);border-radius:50%;background:var(--lav);transform:translate(-50%,-50%);box-shadow:0 0 U(10) rgba(185,172,216,.9)}
+#now{position:absolute;left:0;bottom:U(22);transform:translateX(-50%);font-size:U(11);letter-spacing:.14em;font-weight:600;white-space:nowrap}
+
+/* scene tags */
+.tag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;pointer-events:none}
+.tag.show{opacity:1;visibility:visible;transition:opacity .45s,visibility 0s}
+.tag span{display:block;background:rgba(22,32,66,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);padding:U(6) U(11);font-size:U(11);letter-spacing:.2em;font-weight:600;white-space:nowrap;transform:translateY(U(8)) scale(.92);transition:transform .5s cubic-bezier(.2,.9,.25,1.25)}
+.tag.show span{transform:none}
+.tag i{display:block;width:1px;height:0;background:rgba(255,255,255,.8);transition:height .45s cubic-bezier(.2,.8,.2,1) .1s}
+.tag.show i{height:U(44)}
+.tag b{display:block;width:U(7);height:U(7);margin-bottom:U(-3.5);border-radius:50%;background:#fff;box-shadow:0 0 U(8) rgba(255,255,255,.9);transform:scale(0);transition:transform .35s .3s}
+.tag.show b{transform:scale(1)}
+
+/* finale */
+.fin{position:absolute;left:U(62);top:U(128);pointer-events:none}
+.fin h2.h1{white-space:normal;line-height:1.0}
+.fin p{font-size:U(15);margin-top:U(16);color:rgba(255,255,255,.9);max-width:U(460);line-height:1.55}
+.fin a.pv{display:inline-block;margin-top:U(14);font-size:U(12);letter-spacing:.24em;font-weight:600;border-bottom:1px solid rgba(255,255,255,.6);padding-bottom:U(5)}
+.fcta{position:absolute;right:U(124);bottom:U(22);display:flex;gap:U(12);pointer-events:none}
+.fcta a{height:U(48);padding:0 U(26);display:flex;align-items:center;font-size:U(13);letter-spacing:.22em;font-weight:600;white-space:nowrap}
+.fcta .solid{background:var(--lav);color:#1f2f5c}
+.fcta .ghost{border:1.5px solid rgba(255,255,255,.85)}
+#ui #finale a{pointer-events:none}
+#ui #finale.fin-on a{pointer-events:auto}
+.fx{opacity:0;filter:blur(10px);transform:translateY(U(26));transition:opacity .7s cubic-bezier(.2,.8,.2,1),filter .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+#finale.fin-on .fx{opacity:1;filter:blur(0);transform:none}
+.fin>:nth-child(2){transition-delay:.08s}
+.fin>:nth-child(3){transition-delay:.16s}
+.fin>:nth-child(4){transition-delay:.24s}
+.fcta.fx{transition-delay:.32s}
+
+/* ---------- small screens ---------- */
+@media (max-width:820px),(orientation:portrait) and (max-width:1024px){
+  :root{--m:min(calc(100vw / 390),calc(100vh / 760))}
+  .util,.links,.dots{display:none}
+  nav.main{top:M(18);left:M(20);right:M(20);height:M(44)}
+  .brand{margin-right:auto}
+  .brand b{font-size:M(21)}
+  a.book{right:M(42);top:M(7);width:auto;height:M(32);padding:0 M(10);font-size:M(9);letter-spacing:.14em;white-space:nowrap}
+  button.burger{top:M(11);width:M(24);height:M(20)}
+  button.burger i{height:2px}
+  .hero,.fin{left:M(20);right:M(20);top:M(92)}
+  .eyebrow{font-size:M(19)}
+  .h1{font-size:M(46);white-space:normal;line-height:1.02}
+  .fin h2.h1{line-height:1.02}
+  .fin p{font-size:M(13);max-width:none;margin-top:M(10)}
+  .fin a.pv{font-size:M(11)}
+  a.explore{left:M(20);top:M(232);right:auto;bottom:auto;width:M(214);height:M(42);font-size:M(11)}
+  a.round{right:M(20);bottom:M(20);width:M(46);height:M(46);gap:M(4)}
+  a.round i{width:M(16)}
+  .rail{right:M(24);top:auto;bottom:M(150);height:M(300)}
+  .rail .top{font-size:M(13)}
+  .rail .line{top:M(22);
+    -webkit-mask:linear-gradient(180deg,#000 0,#000 M(30),transparent M(30),transparent M(128),#000 M(128));
+            mask:linear-gradient(180deg,#000 0,#000 M(30),transparent M(30),transparent M(128),#000 M(128))}
+  .rail .word{top:M(100);font-size:M(11)}
+  .rail .dot{top:M(180);width:M(12);height:M(12)}
+  .rail .lab{top:M(180);right:M(18);height:M(20);width:M(200)}
+  .rail .lab span{font-size:M(14);line-height:M(20)}
+  .rail .lab span.small{font-size:M(10)}
+  .rail .stat{top:M(220);font-size:M(17)}
+  .rail .stat small{font-size:M(9)}
+  .counter{left:M(20);bottom:M(20)}
+  .counter .sm{font-size:M(11);height:M(14);width:M(240)}
+  .counter.big-on .big{height:M(32);margin-top:M(6)}
+  .counter .big{gap:M(8)}
+  .bigword{font-size:M(24)}
+  .num{width:M(46);height:M(32);font-size:M(30)}
+  .info{right:M(20);bottom:M(80);font-size:M(10);gap:M(6)}
+  .info svg{width:M(8);height:M(11)}
+  .dashes{bottom:M(132)}
+  .dashes i{width:M(18)}
+  .dashes i.on{width:M(28)}
+  .tag span{font-size:M(9);padding:M(5) M(8)}
+  .tag.show i{height:M(30)}
+  .tag b{width:M(6);height:M(6);margin-bottom:M(-3)}
+  .resi{bottom:M(188);font-size:M(10)}
+  .tl{left:M(20);right:M(20);bottom:M(116)}
+  .tl .tt{font-size:M(9)}
+  #now{font-size:M(10)}
+  .fcta{left:M(20);top:M(330);right:auto;bottom:auto;flex-wrap:wrap}
+  .fcta a{height:M(40);padding:0 M(14);font-size:M(10)}
+  #trace{width:M(3);margin-left:M(-1.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+{{LAYERS}}
+  <canvas id="flight"></canvas>
+  <div id="trace"></div>
+  <div id="shade"></div>
+</div>
+
+<div id="ui">
+  <div class="util ld">
+    <span>Luxury Alpine Living</span>
+    <div class="ic">
+      <a href="#" aria-label="Search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></a>
+      <a href="#" aria-label="Account"><svg viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="3.5"/><path d="M3 18c1-4 4-6 7-6s6 2 7 6"/></svg></a>
+      <a href="#" class="lang" aria-label="Language"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c3 3 3 13 0 16M10 2c-3 3-3 13 0 16"/></svg>EN<svg class="chev" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6"/></svg></a>
+    </div>
+  </div>
+
+  <nav class="main ld">
+    <a class="brand" href="#"><b>HALDEN PEAKS</b></a>
+    <div class="links">
+      <a href="#" class="on">Chalets</a><a href="#">Amenities</a><a href="#">Architecture</a><a href="#">Location</a><a href="#">Gallery</a>
+    </div>
+    <a class="book" href="#">BOOK A VIEWING</a>
+    <button class="burger" aria-label="Menu"><i></i><i></i><i></i></button>
+  </nav>
+
+  <div class="hero" id="hero">
+    <div id="heroIn" class="ld">
+      <div class="eyebrow">Upper Valley</div>
+      <h1 class="h1">LIVE ABOVE THE PINES.</h1>
+    </div>
+  </div>
+  <div class="dots" id="dots"><i></i><i class="on"></i><i></i></div>
+  <a class="explore" id="explore" href="#">EXPLORE THE CHALETS</a>
+
+  <div class="rail ld" id="rail">
+    <div class="top">02</div>
+    <div class="line"></div>
+    <div class="word">ALTITUDE</div>
+    <div class="dot"></div>
+    <div class="lab" id="railLab"></div>
+    <div class="stat" id="stat">245 m²<small>INTERIOR</small></div>
+  </div>
+
+  <div class="counter ld" id="counter">
+    <div class="sm" id="cSm"></div>
+    <div class="big"><span class="bigword" id="cWord">GROUND FLOOR</span><span class="num" id="cNum"></span></div>
+  </div>
+
+  <div class="info" id="info"><svg viewBox="0 0 10 14"><path d="M8 1L2 7l6 6"/></svg><span id="infoT">24/7 SKI VALET</span></div>
+  <div class="dashes" id="dashes"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="resi" id="resi">THREE-BEDROOM RESIDENCE</div>
+
+  <div class="tl" id="tl">
+    <div class="ln"></div>
+    <i class="tk" style="left:0%"></i><span class="tt" style="left:0%">16:00</span>
+    <i class="tk" style="left:33.3%"></i><span class="tt" style="left:33.3%">17:30</span>
+    <i class="tk" style="left:66.7%"></i><span class="tt" style="left:66.7%">19:00</span>
+    <i class="tk" style="left:100%"></i><span class="tt" style="left:100%">20:30</span>
+    <div id="scrub"></div>
+    <div id="now">16:00 · GOLDEN HOUR</div>
+  </div>
+
+  <div class="tag" data-k="1" data-u=".305" data-v=".70" data-in="2.15" data-out="2.62"><span>PRIVATE ARRIVAL</span><i></i><b></b></div>
+  <div class="tag" data-k="1" data-u=".74" data-v=".66" data-in="2.25" data-out="2.62"><span>24/7 SKI VALET</span><i></i><b></b></div>
+  <div class="tag" data-k="2" data-u=".14" data-v=".62" data-in="3.72" data-out="4.32"><span>FIRESIDE BAR</span><i></i><b></b></div>
+  <div class="tag" data-k="2" data-u=".50" data-v=".62" data-in="3.86" data-out="4.32"><span>CONCIERGE</span><i></i><b></b></div>
+  <div class="tag" data-k="2" data-u=".85" data-v=".70" data-in="4.0" data-out="4.32"><span>RESIDENTS' LOUNGE</span><i></i><b></b></div>
+  <div class="tag" data-k="3" data-u=".55" data-v=".42" data-in="5.8" data-out="6.45"><span>32 · RESIDENCE</span><i></i><b></b></div>
+  <div class="tag" data-k="4" data-u=".55" data-v=".40" data-in="7.52" data-out="8.0"><span>PANORAMIC RESIDENCE</span><i></i><b></b></div>
+  <div class="tag" data-k="5" data-u=".38" data-v=".80" data-in="8.72" data-out="9.02"><span>INFINITY POOL</span><i></i><b></b></div>
+  <div class="tag" data-k="5" data-u=".84" data-v=".62" data-in="8.8" data-out="9.02"><span>PRIVATE DINING</span><i></i><b></b></div>
+
+  <div id="finale">
+    <div class="fin">
+      <div class="eyebrow fx">Summit Level</div>
+      <h2 class="h1 fx">WAKE ABOVE<br>THE CLOUDS.</h2>
+      <p class="fx">Forty-eight floors of timber, glass and alpine light.</p>
+      <a class="pv fx" href="#">BOOK A PRIVATE VIEWING</a>
+    </div>
+    <div class="fcta fx">
+      <a class="solid" href="#">EXPLORE THE CHALETS</a>
+      <a class="ghost" href="#">VIRTUAL TOUR</a>
+    </div>
+  </div>
+
+  <a class="round ld" href="#" aria-label="Floor plans"><i></i><i></i><i></i></a>
+</div>
+
+<div id="scroller"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= assets ================= */
+const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const IMG_AR = 2688 / 1520;
+const CLIPS = [
+  'hf_20261213_161927_b2a810dd-1463-4edd-bed7-b5499cc5327b.mp4',
+  'hf_20261213_161930_d5746f74-e791-4735-910d-44fa2992512e.mp4',
+  'hf_20261213_161933_f4aacb64-d042-490f-bf60-94f1864eed2a.mp4',
+  'hf_20261213_161937_40a0f2b6-9401-430f-86c1-5dffd58d9c66.mp4',
+  'hf_20261213_161940_0dd76633-2a94-49d9-abfc-fe0b5823d9f6.mp4'
+].map(f => CDN + f);
+const MP4BOX_URL = 'https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js';
+
+/* ================= timeline data ================= */
+const T_END = 10;
+const KEYS = [
+  [[0,1,1,0,0],[1.2,1,1.0,0,0],[1.8,1,1.38,0,-.19],[2.05,0,1.5,0,-.25]],
+  [[1.7,0,1.22,0,.1],[2.05,1,1.1,0,-.02],[2.6,1,1.3,0,-.066],[3.2,1,1.8,0,-.40],[3.45,0,2.1,0,-.46]],
+  [[3.15,0,1.0,0,0],[3.45,1,1.03,0,0],[4.3,1,1.12,0,0],[4.68,0,1.45,0,.22]],
+  [[4.45,0,1.4,0,-.2],[4.78,1,1.3,0,-.15],[5.9,1,1.04,0,0],[6.6,1,1.08,0,0],[7.0,0,1.12,0,0]],
+  [[6.45,0,1.06,0,0],[7.0,1,1.08,0,0],[8.0,1,1.14,0,0],[8.5,0,1.45,0,.22]],
+  [[8.2,0,1.45,0,-.22],[8.55,1,1.25,0,-.12],[9.0,1,1.05,0,0],[9.3,0,1.06,0,0]],
+  [[9.0,0,1.1,0,0],[9.3,1,1.05,0,0],[10,1,1.0,0,0]]
+];
+const SPANS = [[1.2,2.3],[2.45,3.7],[4.3,5.75],[6.45,7.5],[8.0,8.7]];
+const LEVEL_STEPS = [[4.35,1],[4.6,2],[4.85,3],[5.0,8],[5.12,14],[5.24,21],[5.36,27],[5.46,33],[5.56,34],[5.66,36],[5.76,32]];
+const RAIL = [[1.7,'01',''],[3.4,'ARRIVAL','small'],[4.35,'LOUNGE','small'],[5.6,'FACADE','small'],[6.9,'RESIDENCE','small'],[8.3,'PANORAMIC','small'],[9.25,'ROOFTOP','small'],[Infinity,'01','']];
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const mqSmall = matchMedia('(max-width:820px),(orientation:portrait) and (max-width:1024px)');
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+const setStyle = (el, prop, v) => { const c = el._s || (el._s = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; } };
+
+const stage = $('#stage');
+const layers = [...document.querySelectorAll('.layer')];
+const canvas = $('#flight'), ctx = canvas.getContext('2d');
+const trace = $('#trace');
+const hero = $('#hero'), dots = $('#dots'), explore = $('#explore');
+const counter = $('#counter'), cSm = $('#cSm'), cWord = $('#cWord'), cNum = $('#cNum');
+const info = $('#info'), infoT = $('#infoT'), dashes = $('#dashes'), dashEls = [...dashes.children];
+const resi = $('#resi'), tl = $('#tl'), scrub = $('#scrub'), nowEl = $('#now');
+const railLab = $('#railLab'), stat = $('#stat'), finale = $('#finale');
+const tags = [...document.querySelectorAll('.tag')].map(el => ({
+  el, span: el.querySelector('span'), k: +el.dataset.k, u: +el.dataset.u, v: +el.dataset.v,
+  tin: +el.dataset.in, tout: +el.dataset.out, w: 0
+}));
+
+/* ================= sizing ================= */
+let W = 0, H = 0, iw = 0, ih = 0, maxScroll = 1, dpr = 1;
+function resize() {
+  W = innerWidth; H = innerHeight;
+  if (W / H > IMG_AR) { iw = W; ih = W / IMG_AR; } else { ih = H; iw = H * IMG_AR; }
+  iw = Math.ceil(iw); ih = Math.ceil(ih);
+  stage.style.setProperty('--iw', iw + 'px');
+  stage.style.setProperty('--ih', ih + 'px');
+  maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; drawn.key = null; }
+  for (const t of tags) t.w = t.span.offsetWidth;
+}
+
+/* ================= stills ================= */
+function sample(k, t) {
+  const ks = KEYS[k], first = ks[0], last = ks[ks.length - 1];
+  let o, sc, px, py;
+  if (t <= first[0]) { [, o, sc, px, py] = first; if (t < first[0] && first[0] !== 0) o = 0; }
+  else if (t >= last[0]) { [, o, sc, px, py] = last; if (t > last[0] && last[0] !== T_END) o = 0; }
+  else {
+    for (let i = 0; i < ks.length - 1; i++) {
+      const a = ks[i], b = ks[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const e = ease((t - a[0]) / (b[0] - a[0]));
+        o = a[1] + (b[1] - a[1]) * e; sc = a[2] + (b[2] - a[2]) * e;
+        px = a[3] + (b[3] - a[3]) * e; py = a[4] + (b[4] - a[4]) * e;
+        break;
+      }
+    }
+  }
+  if (k === 6 && iw * sc > 1.3 * W) { const f = W / H < .6 ? .7 : .645; px += (.5 - f) * iw * sc / W; }
+  const mx = Math.max(0, (iw * sc - W) / 2 / W), my = Math.max(0, (ih * sc - H) / 2 / H);
+  return { o, sc, px: clamp(px, -mx, mx), py: clamp(py, -my, my) };
+}
+const L = [];
+function mapPt(L, u, v) {
+  const x0 = (W - iw) / 2 + u * iw, y0 = (H - ih) / 2 + v * ih;
+  return [W / 2 + (x0 - W / 2) * L.sc + L.px * W, H / 2 + (y0 - H / 2) * L.sc + L.py * H];
+}
+const FLAT = { o: 1, sc: 1, px: 0, py: 0 };
+
+/* ================= flight clips: worker pipeline ================= */
+const SMALL_SCREEN = mqSmall.matches;
+const CACHE_MAX = SMALL_SCREEN ? 40 : 70;
+const ENC = Math.min(screen.width, screen.height) < 820 ? [1280, 720] : [1600, 900];
+const clips = CLIPS.map(() => ({ n: 106, blobs: [], avail: 0, got: 0, out: -1, failed: false, w: null }));
+
+function decodeWorkerSrc(MP4BOX_URL) {
+  importScripts(MP4BOX_URL);
+  let decoder, inFlight = 0, outCount = 0, pending = 0, waiters = [];
+  const wake = () => { const w = waiters; waiters = []; w.forEach(f => f()); };
+  const wait = () => new Promise(r => { waiters.push(r); setTimeout(r, 25); });
+  const fail = m => { postMessage({ type: 'error', msg: String(m) }); };
+  function onFrame(frame) {
+    const i = outCount++; inFlight++; pending++;
+    createImageBitmap(frame).then(bmp => {
+      frame.close(); pending--;
+      postMessage({ type: 'frame', i, bmp }, [bmp]);
+    }, err => { frame.close(); pending--; inFlight--; fail(err); });
+  }
+  self.onmessage = async e => {
+    const m = e.data;
+    if (m.type === 'ack') { inFlight--; wake(); return; }
+    if (m.type !== 'load') return;
+    try {
+      if (typeof VideoDecoder === 'undefined') throw new Error('no VideoDecoder');
+      const res = await fetch(m.url, { mode: 'cors' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = await res.arrayBuffer();
+      const file = MP4Box.createFile();
+      let samples = [], track = null;
+      file.onError = fail;
+      file.onReady = info => {
+        track = info.videoTracks[0];
+        const trak = file.getTrackById(track.id);
+        let description;
+        for (const entry of trak.mdia.minf.stbl.stsd.entries) {
+          const box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
+          if (box) {
+            const s = new DataStream(undefined, 0, DataStream.BIG_ENDIAN);
+            box.write(s);
+            description = new Uint8Array(s.buffer, 8);
+            break;
+          }
+        }
+        decoder = new VideoDecoder({ output: onFrame, error: fail });
+        decoder.ondequeue = wake;
+        decoder.configure({ codec: track.codec, codedWidth: track.video.width, codedHeight: track.video.height, description });
+        postMessage({ type: 'meta', n: track.nb_samples });
+        file.setExtractionOptions(track.id, null, { nbSamples: 100000 });
+        file.start();
+      };
+      file.onSamples = (id, user, s) => { samples.push(...s); };
+      buf.fileStart = 0;
+      file.appendBuffer(buf);
+      file.flush();
+      if (!decoder) throw new Error('no video track');
+      for (const s of samples) {
+        while (decoder.decodeQueueSize >= 6 || inFlight >= 16) await wait();
+        decoder.decode(new EncodedVideoChunk({
+          type: s.is_sync ? 'key' : 'delta',
+          timestamp: s.cts * 1e6 / s.timescale,
+          duration: s.duration * 1e6 / s.timescale,
+          data: s.data
+        }));
+      }
+      samples = null;
+      await decoder.flush();
+      while (pending > 0) await wait();
+      decoder.close();
+      postMessage({ type: 'done', n: outCount });
+    } catch (err) { fail(err && err.message || err); }
+  };
+}
+function encodeWorkerSrc() {
+  let cv = null, cx = null;
+  self.onmessage = e => {
+    const { c, i, bmp, w, h } = e.data;
+    if (!cv || cv.width !== w || cv.height !== h) { cv = new OffscreenCanvas(w, h); cx = cv.getContext('2d'); }
+    cx.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    cv.convertToBlob({ type: 'image/jpeg', quality: .88 })
+      .then(blob => postMessage({ c, i, blob }), err => postMessage({ c, i, err: String(err) }));
+  };
+}
+const workerURL = (fn, arg) => URL.createObjectURL(new Blob(
+  ['(' + fn.toString() + ')(' + (arg === undefined ? '' : JSON.stringify(arg)) + ');'], { type: 'text/javascript' }));
+
+let encoders = [];
+function startPipeline() {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
+  const encURL = workerURL(encodeWorkerSrc);
+  const decURL = workerURL(decodeWorkerSrc, MP4BOX_URL);
+  encoders = [0, 1, 2].map(() => {
+    const w = new Worker(encURL); w.load = 0;
+    w.onmessage = e => {
+      const { c, i, blob } = e.data; w.load--;
+      const clip = clips[c];
+      if (clip.w) clip.w.postMessage({ type: 'ack' });
+      if (blob) { clip.blobs[i] = blob; while (clip.blobs[clip.avail]) clip.avail++; }
+      clip.got++; clip.check && clip.check();
+    };
+    return w;
+  });
+  const load = c => new Promise(resolve => {
+    const clip = clips[c];
+    const finish = () => { if (clip.w) { clip.w.terminate(); clip.w = null; } resolve(); };
+    clip.check = () => { if (clip.out >= 0 && clip.got >= clip.out) finish(); };
+    const w = clip.w = new Worker(decURL);
+    w.onerror = e => { e.preventDefault(); clip.failed = true; finish(); };
+    w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'meta') clip.n = m.n;
+      else if (m.type === 'frame') {
+        const enc = encoders.reduce((a, b) => b.load < a.load ? b : a);
+        enc.load++;
+        enc.postMessage({ c, i: m.i, bmp: m.bmp, w: ENC[0], h: ENC[1] }, [m.bmp]);
+      }
+      else if (m.type === 'done') { clip.out = m.n; clip.n = Math.min(clip.n, m.n) || clip.n; clip.check(); }
+      else if (m.type === 'error') { clip.failed = true; console.warn('Flight clip ' + c + ' unavailable:', m.msg); finish(); }
+    };
+    w.postMessage({ type: 'load', url: CLIPS[c] });
+  });
+  (async () => {
+    await Promise.all([load(0), load(1)]);
+    await Promise.all([load(2), load(3)]);
+    await load(4);
+  })();
+}
+
+/* ---- main-thread bitmap LRU ---- */
+const cache = new Map();          // key -> ImageBitmap
+const decoding = new Set();
+let decInFlight = 0;
+const drawn = { key: null, c: -1 };
+const keyOf = (c, i) => c * 1000 + i;
+function getBmp(c, i) {
+  const k = keyOf(c, i), b = cache.get(k);
+  if (b) { cache.delete(k); cache.set(k, b); }
+  return b;
+}
+function evict() {
+  for (const [k, b] of cache) {
+    if (cache.size <= CACHE_MAX) break;
+    if (k === drawn.key) continue;
+    cache.delete(k); b.close();
+  }
+}
+function want(c, i) {
+  const clip = clips[c];
+  if (!clip || i < 0 || i >= clip.n) return;
+  const k = keyOf(c, i);
+  if (cache.has(k)) return;
+  if (decoding.has(k) || decInFlight >= 6) return;
+  const blob = clip.blobs[i];
+  if (!blob) return;
+  decoding.add(k); decInFlight++;
+  createImageBitmap(blob).then(b => { cache.set(k, b); evict(); }, () => {})
+    .finally(() => { decoding.delete(k); decInFlight--; });
+}
+function flightAt(t) {
+  if (t < SPANS[0][0] || t >= 9.3) return null;
+  for (let c = 0; c < 5; c++) {
+    const [a, b] = SPANS[c], next = c < 4 ? SPANS[c + 1][0] : 9.3;
+    if (t <= b) return { c, p: clamp((t - a) / (b - a)) };
+    if (t < next) return { c, p: 1 };
+  }
+  return null;
+}
+const frameOf = s => Math.round(s.p * (clips[s.c].n - 1));
+function request(t, tgt) {
+  const s = flightAt(t), g = flightAt(tgt);
+  const list = [];
+  const push = (c, i) => { if (c >= 0 && c < 5 && i >= 0 && i < clips[c].n) list.push([c, i]); };
+  if (s) {
+    const fs = frameOf(s), n = clips[s.c].n;
+    if (g && g.c === s.c) {
+      const fg = frameOf(g), d = fg >= fs ? 1 : -1;
+      for (let i = fs; i !== fg + d * 13; i += d) push(s.c, i);
+    } else {
+      const d = g ? (g.c > s.c ? 1 : -1) : (tgt >= t ? 1 : -1);
+      for (let i = fs; i >= 0 && i < n; i += d) push(s.c, i);
+      const nc = s.c + d;
+      if (g && nc >= 0 && nc < 5) {
+        const nn = clips[nc].n;
+        for (let j = 0; j < 8; j++) push(nc, d > 0 ? j : nn - 1 - j);
+        if (g.c !== nc) { const fg = frameOf(g); for (let j = -6; j <= 6; j++) push(g.c, fg + j); }
+      }
+    }
+  } else if (t < SPANS[0][0]) {
+    for (let j = 0; j < 8; j++) push(0, j);
+    if (g) { const fg = frameOf(g); for (let i = 0; i <= fg + 12; i++) push(g.c, i); }
+  } else if (g) {
+    const fg = frameOf(g), nn = clips[4].n;
+    for (let j = 0; j < 8; j++) push(4, nn - 1 - j);
+    if (g.c !== 4) for (let j = -6; j <= 6; j++) push(g.c, fg + j);
+  }
+  const n = Math.min(list.length, CACHE_MAX - 8);
+  for (let i = 0; i < n; i++) want(list[i][0], list[i][1]);            // start decodes, nearest first
+  for (let i = n - 1; i >= 0; i--) getBmp(list[i][0], list[i][1]);     // keep the wanted ones fresh in the LRU
+  return s;
+}
+let flightVisible = false;
+function drawFlight(s) {
+  if (!s) return false;
+  const clip = clips[s.c], f = frameOf(s);
+  let b = getBmp(s.c, f), key = keyOf(s.c, f);
+  for (let d = 1; !b && d <= 5; d++) {
+    if ((b = getBmp(s.c, f - d))) key = keyOf(s.c, f - d);
+    else if ((b = getBmp(s.c, f + d))) key = keyOf(s.c, f + d);
+  }
+  if (!b) return drawn.key !== null && clip.avail > 0; // hold the last drawn bitmap
+  if (key !== drawn.key) {
+    const s2 = Math.max(canvas.width / b.width, canvas.height / b.height);
+    const dw = b.width * s2, dh = b.height * s2;
+    ctx.drawImage(b, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+    drawn.key = key; drawn.c = s.c;
+  }
+  return true;
+}
+
+/* ================= rolling slots ================= */
+function roll(box, text, dir, cls = '') {
+  if (box._t === text && box._c === cls) return;
+  box._t = text; box._c = cls;
+  const old = box._span;
+  const sp = document.createElement('span');
+  sp.textContent = text; if (cls) sp.className = cls;
+  box._span = sp;
+  if (!old || !dir || mqReduce.matches) {
+    if (old) old.remove();
+    box.appendChild(sp);
+    return;
+  }
+  sp.style.transform = `translateY(${dir > 0 ? 100 : -100}%)`;
+  sp.style.opacity = '0';
+  box.appendChild(sp);
+  requestAnimationFrame(() => requestAnimationFrame(() => { sp.style.transform = 'none'; sp.style.opacity = '1'; }));
+  old.style.transform = `translateY(${dir > 0 ? -100 : 100}%)`;
+  old.style.opacity = '0';
+  setTimeout(() => old.remove(), 320);
+}
+
+/* ================= UI per time ================= */
+function levelAt(t) {
+  if (t < 4.35) return 0;
+  if (t < 6.45) { let v = 1; for (const s of LEVEL_STEPS) if (t >= s[0]) v = s[1]; return v; }
+  return Math.min(48, 32 + Math.floor((t - 6.45) / 1.05 * 16));
+}
+let lastLevel = 0, lastRail = -1, lastSm = -1, introAt = null;
+const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+
+function render(t, now) {
+  /* stills */
+  for (let k = 0; k < 7; k++) {
+    const s = L[k] = sample(k, t), el = layers[k];
+    setStyle(el, 'opacity', s.o.toFixed(4));
+    setStyle(el, 'visibility', s.o <= .001 ? 'hidden' : 'visible');
+    if (s.o > .001) setStyle(el, 'transform', `translate(${(s.px * W).toFixed(2)}px,${(s.py * H).toFixed(2)}px) scale(${s.sc.toFixed(4)})`);
+  }
+
+  /* flight */
+  const s = request(t, target);
+  const op = t < SPANS[0][0] || t >= 9.3 ? 0 : t < 9.0 ? 1 : 1 - (t - 9.0) / .3;
+  flightVisible = op > 0 && drawFlight(s);
+  setStyle(canvas, 'opacity', flightVisible ? op.toFixed(4) : '0');
+  const flightOn = flightVisible && op >= 1;
+
+  /* hero copy */
+  const hk = clamp((t - 1.2) / .45);
+  setStyle(hero, 'opacity', (1 - hk).toFixed(3));
+  setStyle(hero, 'filter', `blur(${(8 * hk).toFixed(2)}px)`);
+  setStyle(hero, 'transform', `translateY(${(-30 * hk).toFixed(2)}px)`);
+  setStyle(hero, 'pointerEvents', hk > .5 ? 'none' : '');
+  const ik = introAt === null ? 0 : clamp((now - introAt - 450) / 900), ie = 1 - Math.pow(1 - ik, 3);
+  for (const el of [dots, explore]) {
+    setStyle(el, 'opacity', ((1 - hk) * ie).toFixed(3));
+    setStyle(el, 'filter', `blur(${(8 * hk).toFixed(2)}px)`);
+    setStyle(el, 'transform', `translateY(${(-30 * hk + (1 - ie) * 16).toFixed(2)}px)`);
+  }
+  setStyle(explore, 'pointerEvents', hk > .5 || ie < .5 ? 'none' : 'auto');
+
+  /* counter */
+  const smI = t < 8.1 ? 0 : 1;
+  if (smI !== lastSm) { roll(cSm, smI ? 'SUMMIT LEVEL' : 'VALLEY LEVEL', lastSm < 0 ? 0 : smI > lastSm ? 1 : -1); lastSm = smI; }
+  counter.classList.toggle('big-on', t >= 1.7);
+  const lv = levelAt(t);
+  if (lv === 0) {
+    if (cWord.textContent !== 'GROUND FLOOR') cWord.textContent = 'GROUND FLOOR';
+    setStyle(cNum, 'display', 'none');
+  } else {
+    if (cWord.textContent !== 'LEVEL') cWord.textContent = 'LEVEL';
+    setStyle(cNum, 'display', '');
+    roll(cNum, String(lv).padStart(2, '0'), lv > lastLevel ? 1 : -1);
+  }
+  lastLevel = lv;
+
+  /* captions */
+  info.classList.toggle('show', t >= 1.7 && t < 9.25);
+  const it = t < 5.5 ? '24/7 SKI VALET' : '245 m² · 3 BEDROOMS';
+  if (infoT.textContent !== it) infoT.textContent = it;
+  dashes.classList.toggle('show', t >= 1.7 && t < 5.55);
+  const di = t < 3.3 ? 0 : t < 4.35 ? 1 : t < 6.6 ? 2 : t < 8.1 ? 3 : 4;
+  dashEls.forEach((d, i) => d.classList.toggle('on', i === di));
+
+  /* rail */
+  let ri = 0; while (t >= RAIL[ri][0]) ri++;
+  if (ri !== lastRail) { roll(railLab, RAIL[ri][1], lastRail < 0 ? 0 : ri > lastRail ? 1 : -1, RAIL[ri][2]); lastRail = ri; }
+  stat.classList.toggle('show', t >= 4.75 && t < 5.6);
+  resi.classList.toggle('show', t >= 5.6 && t < 8.1);
+
+  /* golden-hour timeline */
+  tl.classList.toggle('show', t >= 5.6 && t < 9.25);
+  const f = clamp((t - 5.6) / 3.65), pc = (f * 100).toFixed(3) + '%';
+  setStyle(scrub, 'left', pc); setStyle(nowEl, 'left', pc);
+  const nt = fmt(16 * 60 + Math.round(f * 270)) + ' · ' + (t < 7.0 ? 'GOLDEN HOUR' : t < 8.2 ? 'SUNSET' : 'DINING');
+  if (nowEl.textContent !== nt) nowEl.textContent = nt;
+
+  /* tags */
+  for (const g of tags) {
+    const Lk = L[g.k];
+    if (Lk.o <= .001) { g.el.classList.remove('show'); continue; }
+    const [x0, y] = mapPt(flightOn && g.k >= 1 && g.k <= 5 ? FLAT : Lk, g.u, g.v);
+    const x = clamp(x0, g.w / 2 + 8, W - g.w / 2 - 8);
+    setStyle(g.el, 'left', x.toFixed(1) + 'px');
+    setStyle(g.el, 'top', y.toFixed(1) + 'px');
+    g.el.classList.toggle('show', t >= g.tin && t < g.tout && Lk.o > .4);
+  }
+
+  /* finale */
+  finale.classList.toggle('fin-on', t >= 9.25);
+
+  /* light trace */
+  const L6 = L[6];
+  if (L6.o > .001) {
+    const [x, y1] = mapPt(L6, .7715, .17), [, y2] = mapPt(L6, .7715, .875);
+    const tk = clamp((t - 9.5) / .5);
+    setStyle(trace, 'left', x.toFixed(1) + 'px');
+    setStyle(trace, 'top', y1.toFixed(1) + 'px');
+    setStyle(trace, 'height', (y2 - y1).toFixed(1) + 'px');
+    setStyle(trace, 'transform', `scaleY(${ease(tk).toFixed(4)})`);
+    setStyle(trace, 'opacity', Math.min(1, 3 * tk).toFixed(3));
+  } else setStyle(trace, 'opacity', '0');
+}
+
+/* ================= loop ================= */
+let target = 0, cur = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  target = clamp(scrollY / (maxScroll * .96) * T_END, 0, T_END);
+  if (mqReduce.matches) cur = target;
+  else { cur += (target - cur) * .085; if (Math.abs(target - cur) < .0005) cur = target; }
+  render(cur, now);
+}
+
+/* ================= load entrance ================= */
+let started = false;
+function intro() {
+  if (started) return; started = true;
+  document.body.classList.add('ready');
+  introAt = performance.now();
+  if (mqReduce.matches) return;
+  const seq = [['.util', 0, -14], ['nav.main', 50, -14], ['#heroIn', 180, 28], ['#rail', 350, 0], ['#counter', 550, 16], ['.round', 600, 16]];
+  for (const [sel, delay, y] of seq) {
+    const el = $(sel); if (!el || !el.animate) continue;
+    const from = { opacity: 0, transform: `translateY(${y}px)` };
+    const to = { opacity: 1, transform: 'none' };
+    if (y > 20) { from.filter = 'blur(10px)'; to.filter = 'blur(0px)'; }
+    el.animate([from, to], { duration: 1000, delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  }
+}
+
+addEventListener('resize', resize);
+resize();
+const heroImg = layers[0].querySelector('img');
+(heroImg.decode ? heroImg.decode() : Promise.resolve()).then(intro, intro);
+setTimeout(intro, 2500);
+setTimeout(intro, 4000);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+requestAnimationFrame(loop);
+startPipeline();
+})();
+</script>
+</body>
+</html>
