@@ -1,3 +1,5 @@
+> **Neu:** `luh/` enthält ein inoffizielles Website-Konzept zur Leibniz Universität Hannover (Next.js, TypeScript, Three.js). Start: `cd luh && npm install && npm run preview` → http://localhost:3000/ – Details in `luh/README.md`.
+
 # Nordlicht Energietechnik – Website „Energie, die mitdenkt.“
 
 Statische One-Page-Website für Photovoltaik und Batteriespeicher (HTML, CSS, JavaScript – ohne Abhängigkeiten).
