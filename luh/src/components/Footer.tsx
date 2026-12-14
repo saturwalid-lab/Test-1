@@ -37,7 +37,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="container footer-base">
-        <p>Eigenes Design und eigene 3D-Darstellung, inspiriert vom Welfenschloss. Ohne Tracking, ohne Cookies, ohne externe Schriftarten.</p>
+        <p>Eigenes Design und eigenes, vereinfachtes 3D-Modell des Welfenschlosses. Ohne Tracking, ohne Cookies, ohne externe Schriftarten.</p>
       </div>
     </footer>
   );

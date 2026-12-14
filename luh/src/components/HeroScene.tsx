@@ -109,6 +109,10 @@ export function HeroScene() {
             fallBack("performance");
           },
         });
+        // Prüfmodus (?debug=1): Szene für Vergleichsansichten zugänglich machen
+        if (new URLSearchParams(window.location.search).get("debug") === "1") {
+          (window as unknown as { __luhScene?: unknown }).__luhScene = handle;
+        }
       } catch {
         fallBack("error");
       }

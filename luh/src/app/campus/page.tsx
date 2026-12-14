@@ -49,8 +49,8 @@ export default function CampusPage() {
             ))}
           </ul>
           <p className="source-note">
-            Die 3D-Darstellung auf der Startseite ist eine freie, vereinfachte Interpretation des
-            Welfenschlosses – kein maßstabsgetreues Modell.
+            Die 3D-Darstellung auf der Startseite ist ein eigenes, nach Fotos nachgebautes und vereinfachtes Modell des
+            Welfenschlosses; die Maße sind geschätzt, es ist kein vermessenes Modell.
           </p>
         </div>
       </section>

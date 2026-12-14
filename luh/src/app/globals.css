@@ -571,6 +571,8 @@ html.hero-motion .hero__sticky {
 
 /* Sobald die 3D-Szene steht, tritt das statische Motiv zurück */
 .hero__fallback {
+  inset: auto 0 0 0;
+  height: auto;
   transition: opacity 1.6s var(--ease);
 }
 
@@ -1403,8 +1405,9 @@ h3,
 /* Hochformat: statisches Motiv kleiner und unten, statt stark beschnitten */
 @media (max-aspect-ratio: 1/1) {
   .hero__fallback {
-    inset: auto auto 0 50%;
-    width: 150%;
+    inset: auto auto 3% 50%;
+    width: clamp(100%, 95vh, 230%);
+    max-width: none;
     height: auto;
     transform: translateX(-50%);
   }
