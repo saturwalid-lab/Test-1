@@ -9,7 +9,7 @@
   /* ---- Einstellungen ------------------------------------ */
   // HAUPTSCHALTER: true = Weihnachts-Edition an, false = Seite ganz normal.
   // (Bei true gilt zusätzlich der Zeitraum SEASON_START … SEASON_END.)
-  const WINTER_ENABLED = false;
+  const WINTER_ENABLED = true;
   const SEASON_START = new Date(2026, 10, 15);           // 15.11.2026
   const SEASON_END = new Date(2027, 0, 7);               // bis einschl. 06.01.2027
   const PROMO_END = new Date(2026, 11, 31, 23, 59, 59);  // Aktionsende
