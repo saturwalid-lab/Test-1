@@ -263,6 +263,8 @@ address { font-style: normal; }
   font-weight: 800;
   letter-spacing: -.04em;
 }
+/* Für längere Überschriften: kleiner, damit die Buttons sichtbar bleiben */
+.hero__title--long { font-size: clamp(36px, min(7vw, 12vh), 96px); line-height: 1.04; }
 .hero__lead {
   margin: 22px auto 0; max-width: 30em;
   font-size: clamp(17px, 1.9vw, 22px); line-height: 1.4; font-weight: 500; color: #d2d2d7;
