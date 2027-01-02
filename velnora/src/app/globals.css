@@ -1,0 +1,237 @@
+@import "tailwindcss";
+@source "../";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Farbwerte der Marke (fix) und semantische Rollen (hell/dunkel) */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --sunk: #eceff5;
+  --ink: #101216;
+  --muted: #565e6b;
+  --line: #dde3ed;
+  --line-strong: #7d8695;
+  --btn: #101216;
+  --btn-ink: #f7f8fa;
+  --btn-hover: #2a2f39;
+  --focus: #3f5fd6;
+  --bad: #b3261e;
+  --good: #1b6e4a;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #101216;
+  --surface: #181b21;
+  --sunk: #1e222a;
+  --ink: #f7f8fa;
+  --muted: #a9b1be;
+  --line: #2b303a;
+  --line-strong: #7d8695;
+  --btn: #849dfa;
+  --btn-ink: #101216;
+  --btn-hover: #a3b6fb;
+  --focus: #849dfa;
+  --bad: #ffb4ab;
+  --good: #7fd6ac;
+  color-scheme: dark;
+}
+/* Abschnitte, die in beiden Designs dunkel sind */
+.on-dark {
+  --bg: #101216;
+  --surface: #1a1d24;
+  --sunk: #20242d;
+  --ink: #f7f8fa;
+  --muted: #a9b1be;
+  --line: #2b303a;
+  --btn: #849dfa;
+  --btn-ink: #101216;
+  --btn-hover: #a3b6fb;
+  --focus: #849dfa;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+}
+[data-theme="dark"] .on-dark {
+  --bg: #16191f;
+  --surface: #1e222a;
+}
+/* Blaue Markenfläche: Text immer Obsidian */
+.on-blue {
+  --ink: #101216;
+  --muted: #23283a;
+  --line: #6d86e6;
+  --line-strong: #101216;
+  --btn: #101216;
+  --btn-ink: #f7f8fa;
+  --btn-hover: #2a2f39;
+  --focus: #101216;
+  background: #849dfa;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-bad: var(--bad);
+  --color-good: var(--good);
+  --color-obsidian: #101216;
+  --color-porcelain: #f7f8fa;
+  --color-blue: #849dfa;
+  --color-titanium: #69717e;
+  --color-silver: #dde3ed;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --breakpoint-xs: 26rem;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  @media (min-width: 768px) { padding-inline: 2.5rem; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+    background: var(--bg);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  h1, h2, h3, p, li, dt, dd, label, a { overflow-wrap: break-word; }
+  button, [role="button"], summary, select, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: #849dfa; color: #101216; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .section { padding-block: clamp(4rem, 8vw, 7.5rem); }
+
+  .t-hero { font-size: clamp(2rem, 1.1rem + 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -0.032em; }
+  .t-h1 { font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.6rem); line-height: 1.06; letter-spacing: -0.03em; hyphens: auto; }
+  .t-h2 { font-size: clamp(1.7rem, 1.25rem + 1.7vw, 2.75rem); line-height: 1.12; letter-spacing: -0.024em; }
+  .t-h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.012em; }
+  .t-lead { font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem); line-height: 1.55; color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+    min-height: 3rem; padding: 0.7rem 1.35rem; border-radius: 6px; border: 1px solid transparent;
+    font-weight: 600; font-size: 1rem; line-height: 1.25; text-align: center;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+  }
+  .btn-primary { background: var(--btn); color: var(--btn-ink); }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-primary:disabled { opacity: 0.6; }
+  .btn-line { border-color: var(--line-strong); color: var(--ink); }
+  .btn-line:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .btn svg, .link svg { flex: none; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .btn:hover .go, .link:hover .go, .group:hover .go { transform: translateX(4px); }
+
+  .link { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 2.75rem; }
+  .link > span, .prose-link {
+    text-decoration: underline; text-decoration-color: #849dfa; text-decoration-thickness: 2px; text-underline-offset: 0.28em;
+  }
+  .link:hover > span, .prose-link:hover { text-decoration-color: currentColor; }
+  .on-blue .link > span { text-decoration-color: var(--ink); }
+
+  .field {
+    width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; border-radius: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font-size: 1rem; line-height: 1.4;
+  }
+  .field::placeholder { color: var(--muted); opacity: 1; }
+  .field[aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+
+  /* Auswahlkarten (Radio/Checkbox) */
+  .choice {
+    position: relative; display: flex; gap: 0.85rem; align-items: flex-start; min-height: 3.25rem; height: 100%;
+    padding: 0.95rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .choice:hover { border-color: var(--ink); }
+  .choice:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .choice:has(input:disabled) { cursor: default; border-style: dashed; }
+  .choice input { appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; border: 1.5px solid var(--line-strong); background: var(--surface); outline: none; }
+  .choice input[type="radio"] { border-radius: 50%; }
+  .choice input[type="checkbox"] { border-radius: 4px; }
+  .choice input:checked { border-color: var(--btn); background: var(--btn); }
+  .choice input[type="radio"]:checked { box-shadow: inset 0 0 0 4px var(--surface); }
+  .choice input[type="checkbox"]:checked {
+    background-image: linear-gradient(-45deg, transparent 46%, var(--btn-ink) 46% 54%, transparent 54%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .tag { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 4px; font-size: 0.875rem; font-weight: 600; line-height: 1.5; }
+
+  input[type="range"] { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #849dfa var(--p, 0%), var(--line) var(--p, 0%)); }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: #849dfa; }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 6px; background: var(--btn); border: 3px solid var(--surface); box-shadow: 0 1px 5px rgb(16 18 22 / 0.35); }
+  input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 6px; background: var(--btn); border: 3px solid var(--surface); box-shadow: 0 1px 5px rgb(16 18 22 / 0.35); }
+}
+
+/* Schräge der Marke: 25° = Winkel des V */
+.cut-left { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+@media (min-width: 1024px) {
+  .cut-left { clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* Logo-Animation: Segment rückt einmalig an seinen Platz */
+@keyframes seg-in { from { translate: 7px -15px; opacity: 0; } }
+.mark-anim .seg { animation: seg-in 0.7s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.logo .seg { transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.logo:hover .seg { translate: 2px -4.3px; }
+
+/* Hero-Grafik */
+.forms rect { transition: transform 1s cubic-bezier(0.65, 0, 0.2, 1), translate 0.35s ease-out; transition-delay: var(--d), 0s; }
+@keyframes gather { from { translate: var(--sx) var(--sy); opacity: 0; } }
+.forms rect { animation: gather 1s var(--d) cubic-bezier(0.2, 0.75, 0.2, 1) backwards; }
+
+/* Sanftes Einrücken beim Scrollen – nur wo der Browser es nativ kann, ohne JavaScript */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise { from { translate: 0 36px; } }
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  }
+}
+
+@keyframes fade-up { from { opacity: 0; translate: 0 8px; } }
+.fade-up { animation: fade-up 0.35s ease-out both; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.dot { animation: blink 1.2s infinite; }
+
+dialog.sheet { margin: 0; max-width: none; max-height: none; width: 100%; height: 100dvh; }
+dialog.sheet::backdrop { background: rgb(16 18 22 / 0.4); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .btn, .choice { border: 1px solid ButtonText; }
+}
+@media print {
+  header, footer, .no-print { display: none !important; }
+}

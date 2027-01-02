@@ -1,0 +1,14 @@
+# Domain ersetzen. Caddy holt und erneuert das TLS-Zertifikat selbst.
+# X-Forwarded-For wird von Caddy gesetzt: TRUSTED_PROXY_HOPS=1
+www.example.com {
+	redir https://example.com{uri} permanent
+}
+example.com {
+	encode zstd gzip
+	request_body {
+		max_size 100KB
+	}
+	reverse_proxy 127.0.0.1:3000 {
+		flush_interval -1
+	}
+}

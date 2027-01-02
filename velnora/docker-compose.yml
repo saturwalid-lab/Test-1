@@ -1,0 +1,15 @@
+# Für den eigenen Server (z. B. VPS). Der Port ist nur lokal erreichbar; HTTPS übernimmt ein Proxy davor.
+services:
+  web:
+    build: .
+    image: velnora-web:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment: { PORT: "3000", HOSTNAME: 0.0.0.0 }
+    ports: ["127.0.0.1:3000:3000"]
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
